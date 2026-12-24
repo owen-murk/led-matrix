@@ -65,5 +65,5 @@ A rotated client secret reaches a frame only with its next sign-in.
   `MBI5124`, `DP3246`) or `set panel_clkph 1`, then `reboot`.
 - Whites and grays turning orange means the 5V supply is sagging (blue and green LEDs fade first). Use a stronger
   charger or lower `panel_bright`.
-- `panel_bright` (0-255, default 160) dims the whole panel; `brightness` (0-1) only the plasma.
+- `panel_bright` (0-255, default 40) dims the whole panel; `brightness` (0-1) only the plasma.
 - JPEGDEC 1.8.5 swaps red and blue on full-size 4:2:0 images, so `art.cpp` always decodes at reduced scale.

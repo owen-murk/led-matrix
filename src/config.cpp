@@ -15,7 +15,7 @@ static const Key KEYS[] = {            // names: 15 characters at most (NVS limi
   {"renew_url", "", false}, {"renew_key", "", true},   // where to collect a renewed login
   {"tz", "CST6CDT,M3.2.0,M11.1.0", false},
   {"brightness", "0.7", false},         // plasma brightness 0-1
-  {"panel_bright", "160", false},       // whole-panel brightness 0-255
+  {"panel_bright", "40", false},       // whole-panel brightness 0-255
   {"panel_driver", "FM6126A", false},   // Waveshare's demos use FM6126A
   {"panel_clkph", "0", false},
   {"poll_s", "3", false}, {"idle_s", "300", false},
