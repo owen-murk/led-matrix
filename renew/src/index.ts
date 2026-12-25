@@ -60,8 +60,7 @@ async function byLink(env: Env, link: string): Promise<Frame | null> {
 		.first<Frame>();
 }
 
-const deadLink = () =>
-	page("This link doesn't work", "Ask the person who gave you the frame for a new one.", 404);
+const deadLink = () => page("This link doesn't work", "Ask Owen for a new one.", 404);
 
 async function invite(request: Request, env: Env, link: string): Promise<Response> {
 	if (!(await byLink(env, link))) {
@@ -147,11 +146,7 @@ async function callback(request: Request, env: Env): Promise<Response> {
 	await check.body?.cancel();
 	if (check.status === 403) {
 		console.error(JSON.stringify({ message: "not on the app's user list", frame: frame.name }));
-		return retry(
-			"Your account isn't added yet",
-			"Tell the person who gave you the frame which email you use for Spotify.",
-			403,
-		);
+		return retry("Your account isn't added yet", "Tell Owen which email you use for Spotify.", 403);
 	}
 
 	const at = now();
