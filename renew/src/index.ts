@@ -15,7 +15,6 @@ interface Frame {
 	seen_at: number;
 }
 
-const LIFETIME_DAYS = 180;
 const SCOPE = "user-read-currently-playing user-read-playback-state";
 const COOKIE = "__Host-led";
 const TABLE = `CREATE TABLE IF NOT EXISTS frames (name TEXT PRIMARY KEY, link_hash TEXT NOT NULL UNIQUE,
@@ -62,19 +61,14 @@ async function byLink(env: Env, link: string): Promise<Frame | null> {
 }
 
 const deadLink = () =>
-	page("This link doesn't work", "Ask the person who gave you your frame for a new one.", 404);
+	page("This link doesn't work", "Ask the person who gave you the frame for a new one.", 404);
 
 async function invite(request: Request, env: Env, link: string): Promise<Response> {
 	if (!(await byLink(env, link))) {
 		return deadLink();
 	}
 	if (request.method !== "POST") {
-		return page(
-			"Connect your frame to Spotify",
-			"Sign in with your own Spotify account. It takes about a minute, and lasts six months.",
-			200,
-			"Continue to Spotify",
-		);
+		return page("Connect your frame to Spotify", "", 200, "Continue to Spotify");
 	}
 	const state = crypto.randomUUID();
 	const to = new URL("https://accounts.spotify.com/authorize");
@@ -108,11 +102,7 @@ async function callback(request: Request, env: Env): Promise<Response> {
 	const cookie = request.headers.get("Cookie")?.match(/(?:^|;\s*)__Host-led=([\w-]+)\.([\w-]+)/);
 	const code = url.searchParams.get("code");
 	if (!cookie || cookie[1] !== url.searchParams.get("state")) {
-		return retry(
-			"Let's try that again",
-			"Open the link from your message once more, and stay in the same browser.",
-			400,
-		);
+		return retry("That didn't work", "Scan the code or open the link again.", 400);
 	}
 	const frame = await byLink(env, cookie[2] ?? "");
 	if (!frame) {
@@ -121,7 +111,7 @@ async function callback(request: Request, env: Env): Promise<Response> {
 	if (!code) {
 		return retry(
 			"Not connected",
-			"Spotify wasn't given permission. Open the link from your message to try again.",
+			"To try again, scan the code or open the link, then tap Agree.",
 			400,
 		);
 	}
@@ -146,7 +136,7 @@ async function callback(request: Request, env: Env): Promise<Response> {
 		);
 		return retry(
 			"Spotify had a problem",
-			"Wait a minute, then open the link from your message again.",
+			"Wait a minute, then scan the code or open the link again.",
 			502,
 		);
 	}
@@ -158,8 +148,8 @@ async function callback(request: Request, env: Env): Promise<Response> {
 	if (check.status === 403) {
 		console.error(JSON.stringify({ message: "not on the app's user list", frame: frame.name }));
 		return retry(
-			"Almost there",
-			"Your Spotify account needs to be added first. Tell the person who gave you your frame which email you use for Spotify.",
+			"Your account isn't added yet",
+			"Tell the person who gave you the frame which email you use for Spotify.",
 			403,
 		);
 	}
@@ -169,15 +159,9 @@ async function callback(request: Request, env: Env): Promise<Response> {
 		.bind(await seal(env, frame.name, token.refresh_token), at, frame.name)
 		.run();
 	console.log(JSON.stringify({ message: "signed in", frame: frame.name }));
-	const until = new Date((at + LIFETIME_DAYS * 86_400) * 1000).toLocaleDateString("en-US", {
-		month: "long",
-		day: "numeric",
-		year: "numeric",
-		timeZone: "UTC",
-	});
 	return page(
 		"You're connected",
-		`Your frame will pick this up on its own. If it has a red dot, that goes away in a minute or two. You're set until ${until}.`,
+		"Play a song. It will show up on your frame in a minute or two.",
 		200,
 		"",
 		{
@@ -286,7 +270,7 @@ export default {
 			);
 			return page(
 				"Something went wrong",
-				"Wait a minute, then open the link from your message again.",
+				"Wait a minute, then scan the code or open the link again.",
 				500,
 			);
 		}

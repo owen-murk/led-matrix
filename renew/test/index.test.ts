@@ -151,7 +151,7 @@ it("explains Spotify failures and stores nothing", async () => {
 	checkStatus = 403;
 	const r = await signIn();
 	expect(r.status).toBe(403);
-	expect(await r.text()).toContain("needs to be added first");
+	expect(await r.text()).toContain("added yet");
 	expect((await row())?.token).toBeNull();
 });
 
